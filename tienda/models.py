@@ -33,6 +33,7 @@ class Pelicula(models.Model):
     anio = models.PositiveIntegerField(validators=[MinValueValidator(1900)], verbose_name="Año")
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="peliculas")
     precio_alquiler = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0"))])
+    stock = models.PositiveIntegerField(default=2, validators=[MinValueValidator(0)], verbose_name="Stock disponible")
 
     class Meta:
         ordering = ["titulo", "anio"]

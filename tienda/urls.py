@@ -19,6 +19,7 @@ urlpatterns = [
     path("clientes/nuevo/", views.ClienteCreateView.as_view(), name="cliente_create"),
     path("clientes/<int:pk>/editar/", views.ClienteUpdateView.as_view(), name="cliente_update"),
     path("clientes/<int:pk>/eliminar/", views.ClienteDeleteView.as_view(), name="cliente_delete"),
+    path("clientes/sin-alquileres/", views.ClientesSinAlquileresListView.as_view(), name="clientes_sin_alquileres"),
     # Alquileres
     path("alquileres/", views.AlquilerListView.as_view(), name="alquiler_list"),
     path("alquileres/nuevo/", views.AlquilerCreateView.as_view(), name="alquiler_create"),
@@ -27,8 +28,14 @@ urlpatterns = [
         views.MarcarPagadoView.as_view(),
         name="alquiler_marcar_pagado",
     ),
+    path("alquileres/buscar/", views.AlquilerSearchListView.as_view(), name="alquiler_search"),
     # Ventas (en esta versión: alquileres pagados)
     path("ventas/", views.VentasListView.as_view(), name="ventas_list"),
     path("ventas/simular/", views.simular_ventas, name="ventas_simular"),
+    path("ventas/ticket-promedio/", views.TicketPromedioView.as_view(), name="ticket_promedio"),
+    path("alquileres/vencidos/", views.AlquileresVencidosListView.as_view(), name="alquileres_vencidos"),
+    # Auth
+    path("login/", views.LoginView.as_view(), name="login"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
 ]
 

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width: 400px; margin: 0 auto;">
+        <h2>Iniciar Sesión</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Iniciar Sesión</button>
+        </form>
+    </div>
+{% endblock %}

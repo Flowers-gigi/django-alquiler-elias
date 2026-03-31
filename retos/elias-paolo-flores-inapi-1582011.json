@@ -1,0 +1,70 @@
+{
+  "alumno": "Elias Paolo Flores Iñapi",
+  "codigo": "1582011",
+  "token_entrega": "F03561FE8009",
+  "generado_en_utc": "2026-03-31T15:04:31.523208+00:00",
+  "reglas_entrega": {
+    "rama_git_obligatoria": "alumno/elias-paolo-flores-inapi-f035",
+    "nombre_archivo_reflexion": "REFLEXION_F03561FE8009.md",
+    "incluir_token_en_readme": true,
+    "incluir_token_en_commit_final": true
+  },
+  "parametros_unicos": {
+    "stock_minimo_pelicula": 2,
+    "mora_por_dia_soles": 1,
+    "limite_alquileres_pendientes": 3,
+    "dias_maximo_retraso": 3,
+    "prefijo_slug_obligatorio": "elias--17"
+  },
+  "retos_asignados": [
+    {
+      "id": 4,
+      "titulo": "Reto Django #4"
+    },
+    {
+      "id": 13,
+      "titulo": "Reto Django #13"
+    },
+    {
+      "id": 14,
+      "titulo": "Reto Django #14"
+    },
+    {
+      "id": 15,
+      "titulo": "Reto Django #15"
+    },
+    {
+      "id": 27,
+      "titulo": "Reto Django #27"
+    },
+    {
+      "id": 29,
+      "titulo": "Reto Django #29"
+    },
+    {
+      "id": 70,
+      "titulo": "Reto Django #70"
+    },
+    {
+      "id": 82,
+      "titulo": "Reto Django #82"
+    },
+    {
+      "id": 85,
+      "titulo": "Reto Django #85"
+    },
+    {
+      "id": 89,
+      "titulo": "Reto Django #89"
+    },
+    {
+      "id": 97,
+      "titulo": "Reto Django #97"
+    },
+    {
+      "id": 99,
+      "titulo": "Reto Django #99"
+    }
+  ],
+  "instruccion_docente": "Pide al alumno que implemente solo estos retos. Si otro repo tiene token o parámetros distintos, se considera copia."
+}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}Ticket Promedio{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Análisis de Ticket Promedio</h1>
+    <p class="text-muted">Reto #14: Mostrar ticket promedio (Avg) de alquileres pagados</p>
+
+    <!-- Estadísticas principales -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Ticket Promedio</h5>
+                    <p class="card-text" style="font-size: 1.8em; color: green; font-weight: bold;">
+                        {{ ticket_promedio|soles }}
+                    </p>
+                    <small class="text-muted">Promedio de alquileres pagados</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total de Ventas</h5>
+                    <p class="card-text" style="font-size: 1.8em; color: blue; font-weight: bold;">
+                        {{ total_ventas|soles }}
+                    </p>
+                    <small class="text-muted">Suma de alquileres pagados</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Cantidad de Pagos</h5>
+                    <p class="card-text" style="font-size: 1.8em; color: orange; font-weight: bold;">
+                        {{ cantidad_pagos }}
+                    </p>
+                    <small class="text-muted">Alquileres marcados como pagados</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nota técnica -->
+    <div class="alert alert-info" role="alert">
+        <strong>Nota técnica:</strong> Esta vista usa <code>aggregate(Avg("precio"))</code> del ORM de Django para calcular el promedio
+        de precios de alquileres con <code>pagado=True</code>. Es una operación eficiente que se ejecuta en la BD.
+    </div>
+
+    <!-- Tabla de ventas -->
+    <h2 class="mt-4">Detalle de Alquileres Pagados</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Película</th>
+                <th>Precio</th>
+                <th>Fecha Alquiler</th>
+                <th>Fecha Devolución</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+            <tr>
+                <td>{{ venta.id }}</td>
+                <td>{{ venta.cliente.nombre }}</td>
+                <td>{{ venta.pelicula.titulo }}</td>
+                <td>{{ venta.precio|soles }}</td>
+                <td>{{ venta.fecha_alquiler }}</td>
+                <td>{{ venta.fecha_devolucion }}</td>
+                <td>
+                    <a href="{% url 'alquiler_list' %}" class="btn btn-sm btn-secondary">Ver alquileres</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-muted">No hay ventas registradas aún.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'ventas_list' %}" class="btn btn-primary">Volver a Ventas</a>
+</div>
+{% endblock %}
