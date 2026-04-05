@@ -40,6 +40,7 @@
     "pk": 1,
     "fields": {
       "nombre": "Juan Pérez",
+      "dni": "12345678",
       "email": "juan@example.com",
       "telefono": "123456789"
     }
@@ -49,6 +50,7 @@
     "pk": 2,
     "fields": {
       "nombre": "María García",
+      "dni": "87654321",
       "email": "maria@example.com",
       "telefono": "987654321"
     }

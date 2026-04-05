@@ -3,17 +3,36 @@
 
 {% block title %}Alquileres{% endblock %}
 
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'tienda:index' %}">Inicio</a> / <span>Alquileres</span>
+    </div>
+{% endblock %}
+
 {% block content %}
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Alquileres</h2>
-            <a class="btn" href="{% url 'alquiler_create' %}">Nuevo alquiler</a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <a class="btn secondary" href="{% url 'tienda:alquiler_export_csv' %}{% if request.GET.pagado %}?pagado={{ request.GET.pagado }}{% endif %}">Exportar CSV</a>
+                <a class="btn secondary" href="{% url 'tienda:alquiler_cobro_masivo' %}">Cobro masivo</a>
+                <a class="btn" href="{% url 'tienda:alquiler_create' %}">Nuevo alquiler</a>
+            </div>
         </div>
 
         <div style="margin-top: 12px; margin-bottom: 12px">
-            <a class="btn secondary" href="{% url 'alquiler_list' %}">Todos</a>
-            <a class="btn secondary" href="{% url 'alquiler_list' %}?pagado=0">Pendientes</a>
-            <a class="btn secondary" href="{% url 'alquiler_list' %}?pagado=1">Pagados</a>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}">Todos</a>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}?pagado=0">Pendientes</a>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}?pagado=1">Pagados</a>
+        </div>
+
+        <div style="margin-top: 12px; margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+            <span class="help">Ordenar por:</span>
+            <a class="btn secondary" href="?orden=-fecha_alquiler{{ preserved_querystring }}">Más recientes</a>
+            <a class="btn secondary" href="?orden=fecha_alquiler{{ preserved_querystring }}">Más antiguos</a>
+            <a class="btn secondary" href="?orden=precio{{ preserved_querystring }}">Precio menor</a>
+            <a class="btn secondary" href="?orden=-precio{{ preserved_querystring }}">Precio mayor</a>
+            <a class="btn secondary" href="?orden=cliente__nombre{{ preserved_querystring }}">Cliente A-Z</a>
         </div>
 
         <div>
@@ -23,6 +42,7 @@
                         <th>Fecha</th>
                         <th>Cliente</th>
                         <th>Película</th>
+                        <th>Método pago</th>
                         <th>Categoría</th>
                         <th>Precio</th>
                         <th>Estado</th>
@@ -37,6 +57,7 @@
                             <td>
                                 {{ alquiler.pelicula.titulo }} ({{ alquiler.pelicula.anio }})
                             </td>
+                            <td>{{ alquiler.metodo_pago.nombre|default:"-" }}</td>
                             <td>{{ alquiler.pelicula.categoria.nombre }}</td>
                             <td>{{ alquiler.precio|soles }}</td>
                             <td>
@@ -49,7 +70,7 @@
                             </td>
                             <td class="actions">
                                 {% if not alquiler.pagado %}
-                                    <a class="btn" href="{% url 'alquiler_marcar_pagado' alquiler.pk %}">Marcar pagado</a>
+                                    <a class="btn" href="{% url 'tienda:alquiler_marcar_pagado' alquiler.pk %}?next={{ request.get_full_path|urlencode }}">Marcar pagado</a>
                                 {% else %}
                                     <span class="help">Ya cuenta como venta</span>
                                 {% endif %}
@@ -57,7 +78,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="7" class="help">No hay alquileres para mostrar.</td>
+                            <td colspan="8" class="help">No hay alquileres para mostrar.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -68,13 +89,13 @@
             <div style="margin-top: 14px">
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
                     {% if page_obj.has_previous %}
-                        <a class="btn secondary" href="?page={{ page_obj.previous_page_number }}{% if request.GET.pagado %}&pagado={{ request.GET.pagado }}{% endif %}">Anterior</a>
+                        <a class="btn secondary" href="?page={{ page_obj.previous_page_number }}{{ preserved_querystring }}">Anterior</a>
                     {% endif %}
                     <div class="help">
                         Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
                     </div>
                     {% if page_obj.has_next %}
-                        <a class="btn secondary" href="?page={{ page_obj.next_page_number }}{% if request.GET.pagado %}&pagado={{ request.GET.pagado }}{% endif %}">Siguiente</a>
+                        <a class="btn secondary" href="?page={{ page_obj.next_page_number }}{{ preserved_querystring }}">Siguiente</a>
                     {% endif %}
                 </div>
             </div>

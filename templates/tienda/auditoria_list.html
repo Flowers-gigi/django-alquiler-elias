@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoría reciente{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0">Auditoría reciente</h2>
+            <div class="help">Eventos de negocio y auditoría registrados por el sistema.</div>
+        </div>
+
+        <div style="margin-top: 12px">
+            <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+                <span class="help">Ordenar por:</span>
+                <a class="btn secondary" href="?orden=-creado_en{{ preserved_querystring }}">Más recientes</a>
+                <a class="btn secondary" href="?orden=creado_en{{ preserved_querystring }}">Más antiguos</a>
+                <a class="btn secondary" href="?orden=tipo_evento{{ preserved_querystring }}">Tipo A-Z</a>
+                <a class="btn secondary" href="?orden=entidad{{ preserved_querystring }}">Entidad A-Z</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Entidad</th>
+                        <th>Referencia</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                        <tr>
+                            <td>{{ evento.creado_en }}</td>
+                            <td>{{ evento.tipo_evento }}</td>
+                            <td>{{ evento.entidad }}</td>
+                            <td>#{{ evento.entidad_id|default:"-" }}</td>
+                            <td>{{ evento.descripcion|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="help">Todavía no hay eventos registrados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+            <div style="margin-top: 14px">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+                    {% if page_obj.has_previous %}
+                        <a class="btn secondary" href="?page={{ page_obj.previous_page_number }}{{ preserved_querystring }}">Anterior</a>
+                    {% endif %}
+                    <div class="help">
+                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                    </div>
+                    {% if page_obj.has_next %}
+                        <a class="btn secondary" href="?page={{ page_obj.next_page_number }}{{ preserved_querystring }}">Siguiente</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

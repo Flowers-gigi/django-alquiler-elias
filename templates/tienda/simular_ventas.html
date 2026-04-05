@@ -2,6 +2,14 @@
 
 {% block title %}Simular ventas{% endblock %}
 
+{% block breadcrumbs %}
+    <a href="{% url 'tienda:index' %}">Inicio</a>
+    <span>/</span>
+    <a href="{% url 'tienda:ventas_list' %}">Ventas</a>
+    <span>/</span>
+    <span>Simulación</span>
+{% endblock %}
+
 {% block content %}
     <div class="card">
         <h2 style="margin-top: 0">Simular ventas</h2>
@@ -9,17 +17,24 @@
             Esta simulación crea alquileres y los marca como pagados. Es ideal para practicar consultas y estadísticas.
         </p>
 
-        {% if error %}
-            <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 12px">
-                <b>Atención:</b> {{ error }}
+        {% if simulation_summary %}
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px; border-radius: 8px; margin-bottom: 14px">
+                <h3 style="margin-top: 0">Resumen de la simulación</h3>
+                <p style="margin: 6px 0"><b>Ventas solicitadas:</b> {{ simulation_summary.solicitadas }}</p>
+                <p style="margin: 6px 0"><b>Ventas generadas:</b> {{ simulation_summary.generadas }}</p>
+                <p style="margin: 6px 0"><b>Omitidas por límite de pendientes:</b> {{ simulation_summary.omitidas_limite_pendientes }}</p>
+                <p style="margin: 6px 0"><b>Omitidas por stock mínimo:</b> {{ simulation_summary.omitidas_stock_minimo }}</p>
+                <p style="margin: 6px 0"><b>Periodo:</b> {{ simulation_summary.desde }} a {{ simulation_summary.hasta }}</p>
+                <p style="margin: 6px 0"><b>Total estimado generado:</b> S/ {{ simulation_summary.total_ingresos }}</p>
             </div>
         {% endif %}
 
         <form method="post">
             {% csrf_token %}
+            {% include "tienda/_non_field_errors.html" %}
             {{ form.as_p }}
             <button class="btn" type="submit">Generar ventas</button>
-            <a class="btn secondary" href="{% url 'ventas_list' %}" style="margin-left: 8px">Volver</a>
+            <a class="btn secondary" href="{% url 'tienda:ventas_list' %}" style="margin-left: 8px">Volver</a>
         </form>
     </div>
 {% endblock %}

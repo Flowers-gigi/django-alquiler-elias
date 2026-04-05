@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar precios por categoría{% endblock %}
+
+{% block breadcrumbs %}
+    <a href="{% url 'tienda:index' %}">Inicio</a>
+    <span>/</span>
+    <a href="{% url 'tienda:pelicula_list' %}">Películas</a>
+    <span>/</span>
+    <span>Actualizar precios</span>
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Actualizar precios por categoría</h2>
+        <p class="help" style="margin-top: 0">
+            Aplica un ajuste masivo a todas las películas activas de una categoría.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% include "tienda/_non_field_errors.html" %}
+            {{ form.as_p }}
+            <button class="btn" type="submit">Aplicar ajuste</button>
+            <a class="btn secondary" href="{% url 'tienda:pelicula_list' %}" style="margin-left: 8px">Volver</a>
+        </form>
+    </div>
+{% endblock %}

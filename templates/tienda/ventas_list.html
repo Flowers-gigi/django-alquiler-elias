@@ -7,7 +7,17 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Ventas</h2>
-            <a class="btn secondary" href="{% url 'ventas_simular' %}">Simular ventas</a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <a class="btn secondary" href="{% url 'tienda:ventas_simular' %}">Simular ventas</a>
+                {% if user.is_authenticated and perms.tienda.puede_simular_ventas %}
+                    <form method="post" action="{% url 'tienda:ventas_cerrar_caja' %}" style="display: inline">
+                        {% csrf_token %}
+                        <button class="btn {% if caja_cerrada_hoy %}secondary{% endif %}" type="submit">
+                            {% if caja_cerrada_hoy %}Caja cerrada hoy{% else %}Cerrar caja diaria{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
         </div>
 
         <div style="margin-top: 12px">

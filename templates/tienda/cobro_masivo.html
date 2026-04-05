@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Cobro masivo de alquileres{% endblock %}
+
+{% block breadcrumbs %}
+    <a href="{% url 'tienda:index' %}">Inicio</a>
+    <span>/</span>
+    <a href="{% url 'tienda:alquiler_list' %}">Alquileres</a>
+    <span>/</span>
+    <span>Cobro masivo</span>
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Cobro masivo por IDs</h2>
+        <p class="help" style="margin-top: 0">
+            Marca varios alquileres como pagados en una sola operación usando sus IDs.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% include "tienda/_non_field_errors.html" %}
+            {{ form.as_p }}
+            <button class="btn" type="submit">Procesar cobro masivo</button>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}" style="margin-left: 8px">Volver</a>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}{{ pelicula.titulo }} - Detalle{% endblock %}
+
+{% block breadcrumbs %}
+    <a href="{% url 'tienda:index' %}">Inicio</a>
+    <span>/</span>
+    <a href="{% url 'tienda:pelicula_list' %}">Películas</a>
+    <span>/</span>
+    <span>{{ pelicula.titulo }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline">
+            <div>
+                <h2 style="margin: 0">{{ pelicula.titulo }}</h2>
+                <p class="help" style="margin: 6px 0 0 0">
+                    {{ pelicula.categoria.nombre }} · {{ pelicula.anio }} · {{ pelicula.duracion_minutos }} min
+                    {% if pelicula.director %}· Dir. {{ pelicula.director }}{% endif %}
+                    {% if pelicula.pais_origen %}· {{ pelicula.pais_origen }}{% endif %}
+                </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <a class="btn secondary" href="{% url 'tienda:pelicula_update' pelicula.pk %}">Editar</a>
+                <a class="btn secondary" href="{% url 'tienda:pelicula_list' %}">Volver</a>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px">
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Veces alquilada</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.veces_alquilada }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Alquileres pagados</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.alquileres_pagados }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Pendientes</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.alquileres_pendientes }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Ingresos generados</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.ingresos_generados|soles }}</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px">
+            <h3 style="margin-bottom: 10px">Datos de la película</h3>
+            <p style="margin: 6px 0"><b>Precio de alquiler:</b> {{ pelicula.precio_alquiler|soles }}</p>
+            <p style="margin: 6px 0"><b>Stock disponible:</b> {{ pelicula.stock }}</p>
+            <p style="margin: 6px 0"><b>Director:</b> {{ pelicula.director|default:"-" }}</p>
+            <p style="margin: 6px 0"><b>País de origen:</b> {{ pelicula.pais_origen|default:"-" }}</p>
+            <p style="margin: 6px 0"><b>Slug:</b> {{ pelicula.slug }}</p>
+        </div>
+
+        <div style="margin-top: 18px">
+            <h3 style="margin-bottom: 10px">Historial reciente de alquileres</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Precio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alquiler in alquileres_recientes %}
+                        <tr>
+                            <td>{{ alquiler.fecha_alquiler }}</td>
+                            <td>{{ alquiler.cliente.nombre }}</td>
+                            <td>
+                                {% if alquiler.anulado %}
+                                    Anulado
+                                {% elif alquiler.pagado %}
+                                    Pagado
+                                {% else %}
+                                    Pendiente
+                                {% endif %}
+                            </td>
+                            <td>{{ alquiler.precio|soles }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="help">Todavía no hay alquileres registrados para esta película.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -77,7 +77,7 @@
                 <td>{{ venta.fecha_alquiler }}</td>
                 <td>{{ venta.fecha_devolucion }}</td>
                 <td>
-                    <a href="{% url 'alquiler_list' %}" class="btn btn-sm btn-secondary">Ver alquileres</a>
+                    <a href="{% url 'tienda:alquiler_list' %}" class="btn btn-sm btn-secondary">Ver alquileres</a>
                 </td>
             </tr>
             {% empty %}
@@ -88,6 +88,6 @@
         </tbody>
     </table>
 
-    <a href="{% url 'ventas_list' %}" class="btn btn-primary">Volver a Ventas</a>
+    <a href="{% url 'tienda:ventas_list' %}" class="btn btn-primary">Volver a Ventas</a>
 </div>
 {% endblock %}

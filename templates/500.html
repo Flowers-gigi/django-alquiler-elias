@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Error interno{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2 style="margin-top: 0">Ocurrió un error interno</h2>
+        <p>La aplicación no pudo completar esta solicitud en este momento.</p>
+        <p class="help">Puedes volver al inicio e intentarlo nuevamente en unos minutos.</p>
+        <a class="btn" href="{% url 'tienda:index' %}">Volver al inicio</a>
+    </div>
+{% endblock %}

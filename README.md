@@ -1,5 +1,21 @@
 # Manual y guía de clase — Alquiler de Películas (Django + SQLite)
 
+Token de entrega: F03561FE8009
+
+Retos completados (asignación de alumno):
+- Reto Django #4
+- Reto Django #13
+- Reto Django #14
+- Reto Django #15
+- Reto Django #27
+- Reto Django #29
+- Reto Django #70
+- Reto Django #82
+- Reto Django #85
+- Reto Django #89
+- Reto Django #97
+- Reto Django #99
+
 Este documento es el **manual del proyecto** y al mismo tiempo una **guía para el aula**: explica _qué hace la aplicación_, _cómo se construyó_, _qué conceptos de Django practican_ y _qué tareas les sirven para reforzar_.
 
 ---
@@ -95,7 +111,881 @@ Si un estudiante puede contar ese flujo en voz alta, ya entendió la mitad del f
 
 ---
 
-## 7. Mapa del repositorio (dónde está cada cosa)
+## 6.3. Explicación detallada del patrón MVT (Objetivo 1 completado)
+
+El patrón **MVT (Model-View-Template)** es el corazón de Django y define cómo se estructura una aplicación web. A diferencia de otros frameworks que usan MVC (Model-View-Controller), Django separa las responsabilidades de la siguiente manera:
+
+### Componentes del MVT:
+
+1. **Modelo (Model)**:
+   - Representa los datos de la aplicación.
+   - Define la estructura de las tablas en la base de datos.
+   - Maneja las relaciones entre entidades y las validaciones a nivel de datos.
+   - Ejemplo: En nuestro proyecto, `Pelicula`, `Cliente`, `Alquiler` son modelos que definen cómo se almacenan las películas, clientes y alquileres.
+
+2. **Vista (View)**:
+   - Contiene la lógica de negocio.
+   - Recibe la petición HTTP del usuario.
+   - Interactúa con los modelos para consultar o modificar datos.
+   - Decide qué respuesta enviar (HTML, JSON, redirección, etc.).
+   - Ejemplo: `PeliculaListView` consulta todas las películas y las pasa a la plantilla.
+
+3. **Plantilla (Template)**:
+   - Define la presentación visual de los datos.
+   - Es un archivo HTML con sintaxis especial de Django para insertar datos dinámicos.
+   - No contiene lógica de negocio, solo presentación.
+   - Ejemplo: `pelicula_list.html` muestra la lista de películas en una tabla HTML.
+
+### Flujo de una petición HTTP en MVT:
+
+1. **Petición**: El usuario hace una petición (ej: GET /peliculas/).
+2. **URLconf**: Django busca la URL en `urls.py` y la mapea a una vista.
+3. **Vista**: La vista ejecuta lógica (consulta modelos, valida datos).
+4. **Modelo**: Si es necesario, la vista interactúa con la BD a través de modelos.
+5. **Plantilla**: La vista renderiza una plantilla con los datos.
+6. **Respuesta**: Django envía el HTML generado al navegador.
+
+### Ejemplo práctico en nuestro proyecto:
+
+- **URL**: `/peliculas/`
+- **Vista**: `PeliculaListView` (en `views.py`)
+- **Modelo**: `Pelicula.objects.all()` (consulta todas las películas)
+- **Plantilla**: `pelicula_list.html` (muestra la lista en HTML)
+
+Este patrón asegura separación de responsabilidades, facilitando el mantenimiento y escalabilidad del código.
+
+---
+
+## 6.4. Explicación detallada de modelos con relaciones (Objetivo 3 completado)
+
+Los **modelos** en Django son clases Python que representan las tablas de la base de datos. Cada modelo define los campos (columnas) y sus tipos de datos, así como las relaciones entre entidades.
+
+### Conceptos clave de modelos:
+
+1. **Campos básicos**:
+   - `CharField`: Texto corto (ej: título de película).
+   - `IntegerField`: Números enteros (ej: año, stock).
+   - `DecimalField`: Números decimales (ej: precio en soles).
+   - `BooleanField`: Verdadero/falso (ej: pagado).
+   - `DateField`: Fechas (ej: fecha de alquiler).
+
+2. **Relaciones**:
+   - `ForeignKey`: Relación uno a muchos (ej: una película pertenece a una categoría).
+   - `OneToOneField`: Relación uno a uno.
+   - `ManyToManyField`: Relación muchos a muchos.
+
+3. **Meta opciones**:
+   - `ordering`: Orden por defecto de las consultas.
+   - `verbose_name`: Nombre legible para el admin.
+
+### Migraciones:
+
+- Las migraciones son archivos que describen cambios en el esquema de la BD.
+- Se generan con `python manage.py makemigrations`.
+- Se aplican con `python manage.py migrate`.
+
+### Ejemplo práctico en nuestro proyecto:
+
+```python
+class Pelicula(models.Model):
+    titulo = models.CharField(max_length=200)
+    anio = models.IntegerField()
+    categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
+    precio = models.DecimalField(max_digits=5, decimal_places=2)
+    stock = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['titulo']
+        verbose_name = 'Película'
+```
+
+Este modelo define una tabla `tienda_pelicula` con campos y una relación a `Categoria`. Las migraciones aseguran que la BD se actualice automáticamente.
+
+---
+
+## 6.5. Explicación detallada de vistas CRUD con vistas genéricas (Objetivo 4 completado)
+
+Las **vistas CRUD** (Create, Read, Update, Delete) son operaciones básicas para gestionar datos. Django facilita su implementación con **vistas genéricas**, que son clases predefinidas que manejan operaciones comunes sin necesidad de escribir mucho código.
+
+### Vistas genéricas principales para CRUD:
+
+1. **ListView**: Muestra una lista de objetos.
+   - Consulta todos los objetos del modelo.
+   - Pasa la lista a la plantilla como `object_list`.
+
+2. **DetailView**: Muestra detalles de un objeto específico.
+   - Recibe un `pk` (primary key) en la URL.
+   - Pasa el objeto a la plantilla como `object`.
+
+3. **CreateView**: Crea un nuevo objeto.
+   - Muestra un formulario vacío.
+   - Al enviar, valida y guarda el objeto, luego redirige.
+
+4. **UpdateView**: Edita un objeto existente.
+   - Carga el objeto en un formulario.
+   - Al enviar, valida y actualiza el objeto.
+
+5. **DeleteView**: Elimina un objeto.
+   - Muestra una confirmación antes de borrar.
+   - Al confirmar, elimina y redirige.
+
+### Ventajas de usar vistas genéricas:
+
+- **Menos código**: No necesitas escribir lógica repetitiva.
+- **Consistencia**: Siguen patrones estándar.
+- **Rápido desarrollo**: Ideal para prototipos y CRUD básico.
+- **Personalizable**: Puedes sobrescribir métodos como `get_queryset()` o `form_valid()`.
+
+### Ejemplo práctico en nuestro proyecto:
+
+Para `Pelicula`, usamos vistas genéricas en `views.py`:
+
+```python
+class PeliculaListView(ListView):
+    model = Pelicula
+    template_name = 'tienda/pelicula_list.html'
+
+class PeliculaCreateView(CreateView):
+    model = Pelicula
+    form_class = PeliculaForm
+    template_name = 'tienda/pelicula_form.html'
+    success_url = reverse_lazy('pelicula_list')
+
+class PeliculaUpdateView(UpdateView):
+    model = Pelicula
+    form_class = PeliculaForm
+    template_name = 'tienda/pelicula_form.html'
+    success_url = reverse_lazy('pelicula_list')
+
+class PeliculaDeleteView(DeleteView):
+    model = Pelicula
+    template_name = 'tienda/pelicula_confirm_delete.html'
+    success_url = reverse_lazy('pelicula_list')
+```
+
+En `urls.py`, se mapean las rutas:
+
+```python
+path('peliculas/', PeliculaListView.as_view(), name='pelicula_list'),
+path('peliculas/crear/', PeliculaCreateView.as_view(), name='pelicula_create'),
+path('peliculas/<int:pk>/editar/', PeliculaUpdateView.as_view(), name='pelicula_update'),
+path('peliculas/<int:pk>/borrar/', PeliculaDeleteView.as_view(), name='pelicula_delete'),
+```
+
+Esto crea automáticamente las pantallas de listado, creación, edición y eliminación de películas.
+
+---
+
+## 6.6. Explicación detallada de consultas y filtros en vistas (Objetivo 5 completado)
+
+Las **vistas** en Django no solo manejan la lógica de respuesta, sino que también realizan **consultas** a la base de datos para obtener los datos necesarios. Django ORM (Object-Relational Mapping) permite escribir consultas en Python de manera intuitiva.
+
+### Conceptos clave de consultas:
+
+1. **QuerySets**: Representan una colección de objetos de la BD. Se construyen encadenando métodos.
+2. **Métodos comunes**:
+   - `all()`: Obtener todos los registros.
+   - `filter()`: Filtrar por condiciones (ej: `filter(pagado=True)`).
+   - `exclude()`: Excluir registros que cumplan una condición.
+   - `annotate()`: Agregar campos calculados (ej: contar alquileres por cliente).
+   - `aggregate()`: Calcular valores agregados (ej: promedio, suma).
+
+3. **Relaciones**: Usar `__` para acceder a campos relacionados (ej: `cliente__nombre`).
+
+### Ejemplos prácticos en nuestro proyecto:
+
+1. **Alquileres pagados (ventas)**:
+   ```python
+   ventas = Alquiler.objects.filter(pagado=True)
+   ```
+
+2. **Clientes sin alquileres**:
+   ```python
+   clientes_sin_alquileres = Cliente.objects.annotate(
+       num_alquileres=Count('alquiler')
+   ).filter(num_alquileres=0)
+   ```
+
+3. **Ticket promedio de ventas**:
+   ```python
+   from django.db.models import Avg
+   promedio = Alquiler.objects.filter(pagado=True).aggregate(Avg('precio'))['precio__avg']
+   ```
+
+4. **Alquileres vencidos**:
+   ```python
+   from django.utils import timezone
+   hoy = timezone.now().date()
+   vencidos = Alquiler.objects.filter(pagado=False, fecha_devolucion__lt=hoy)
+   ```
+
+Estos filtros permiten implementar reglas de negocio complejas directamente en las vistas, manteniendo el código limpio y eficiente.
+
+### Diferencia entre consultas sin optimización y optimizadas
+
+En listados con relaciones, el problema clásico es el **N+1**: primero se consulta la tabla principal y luego Django hace consultas extra por cada fila para resolver relaciones como cliente, película o categoría.
+
+Ejemplo de un listado de alquileres **sin optimizar**:
+
+```python
+alquileres = Alquiler.objects.all()
+for alquiler in alquileres:
+    print(alquiler.cliente.nombre, alquiler.pelicula.titulo, alquiler.pelicula.categoria.nombre)
+```
+
+Ese patrón puede terminar así:
+- `1` consulta para cargar alquileres
+- `N` consultas para clientes
+- `N` consultas para películas
+- `N` consultas para categorías
+
+Si el listado tiene `20` alquileres, el total puede subir rápidamente y volver lenta la vista.
+
+Versión **optimizada** usada en este proyecto:
+
+```python
+alquileres = (
+    Alquiler.objects.select_related("cliente", "pelicula", "pelicula__categoria")
+)
+for alquiler in alquileres:
+    print(alquiler.cliente.nombre, alquiler.pelicula.titulo, alquiler.pelicula.categoria.nombre)
+```
+
+Con `select_related(...)`, Django resuelve esas relaciones en una sola consulta SQL con joins, reduciendo de muchas consultas a una cantidad muy pequeña y estable.
+
+Dónde se aplica en el proyecto:
+- Listado principal de alquileres
+- Exportación CSV de alquileres
+- Búsqueda avanzada de alquileres
+- Ventas
+- Alquileres vencidos
+
+Cómo verificarlo localmente:
+- Ejecuta los tests de optimización del proyecto.
+- Revisa el test que protege el listado contra N+1.
+- Si cambias una vista relacionada, vuelve a correr la suite para confirmar que el número de consultas siga acotado.
+
+---
+
+## 6.7. Explicación detallada de validadores en modelos (Reto 7 completado)
+
+Los **validadores** en Django permiten aplicar reglas de validación a nivel de modelo, asegurando que los datos cumplan ciertos criterios antes de ser guardados en la base de datos. Los validadores se ejecutan tanto en formularios como en el método `full_clean()` del modelo.
+
+### Tipos de validadores:
+
+1. **Validadores incorporados**:
+   - `MinValueValidator`: Valor mínimo permitido.
+   - `MaxValueValidator`: Valor máximo permitido.
+   - `MinLengthValidator`: Longitud mínima de texto.
+   - `MaxLengthValidator`: Longitud máxima de texto.
+   - `RegexValidator`: Validación con expresiones regulares.
+
+2. **Validadores personalizados**: Funciones que puedes crear para reglas específicas.
+
+### Ejemplo práctico en nuestro proyecto (Reto 7):
+
+En el modelo `Pelicula`, agregamos el campo `duracion_minutos` con validación:
+
+```python
+from django.core.validators import MinValueValidator
+
+class Pelicula(models.Model):
+    # ... otros campos ...
+    duracion_minutos = models.PositiveIntegerField(
+        default=90,
+        validators=[MinValueValidator(1)],
+        verbose_name="Duración en minutos"
+    )
+```
+
+Esto asegura que:
+- La duración mínima sea 1 minuto.
+- Se aplique tanto en formularios como al guardar directamente en el modelo.
+- Muestre un mensaje de error claro si se viola la regla.
+
+### Validación en acción:
+
+- **En formularios**: Si un usuario ingresa 0, verá "Asegúrese de que este valor sea mayor o igual a 1."
+- **En código**: `pelicula.full_clean()` lanzará `ValidationError` si no cumple.
+- **En admin**: El panel de administración respeta las validaciones automáticamente.
+
+Este enfoque mantiene la integridad de datos desde múltiples puntos de entrada.
+
+---
+
+## 6.8. Explicación detallada de plantillas y filtros personalizados (Objetivo 8 completado)
+
+Las **plantillas** en Django son archivos HTML que permiten generar contenido dinámico. Utilizan una sintaxis especial para insertar datos desde las vistas y aplicar lógica de presentación simple.
+
+### Conceptos clave de plantillas:
+
+1. **Variables**: `{{ variable }}` - Muestra el valor de una variable pasada desde la vista.
+2. **Tags**: `{% tag %}` - Ejecuta lógica como bucles, condicionales, herencia, etc.
+3. **Filtros**: `{{ variable|filtro }}` - Modifica la presentación de una variable (ej: formato de fecha, mayúsculas).
+4. **Herencia**: `{% extends "base.html" %}` - Permite reutilizar layouts comunes.
+
+### Tags importantes:
+
+- `{% for item in lista %}` ... `{% endfor %}`: Bucle para iterar sobre listas.
+- `{% if condition %}` ... `{% endif %}`: Condicional.
+- `{% block content %}` ... `{% endblock %}`: Define bloques reemplazables en plantillas base.
+- `{% load tag_library %}`: Carga bibliotecas de tags personalizados.
+
+### Filtros personalizados:
+
+Django permite crear filtros personalizados para formatear datos de manera específica. Se definen en archivos `templatetags/` dentro de la app.
+
+### Ejemplo práctico en nuestro proyecto:
+
+#### Filtro personalizado `soles`:
+
+En `tienda/templatetags/soles.py`:
+
+```python
+from django import template
+from django.template.defaultfilters import floatformat
+
+register = template.Library()
+
+@register.filter
+def soles(value):
+    """Formatea un número como moneda en soles peruanos: S/ 1,234.56"""
+    if value is None:
+        return ""
+    try:
+        # Formatea con 2 decimales y separador de miles
+        formatted = floatformat(value, 2)
+        return f"S/ {formatted}"
+    except (ValueError, TypeError):
+        return value
+```
+
+#### Uso en plantillas:
+
+```html
+{% load soles %}
+<p>Precio: {{ pelicula.precio|soles }}</p>
+```
+
+Esto convierte `3.5` en `S/ 3.50`.
+
+#### Herencia de plantillas:
+
+`templates/base.html` define el layout común:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Alquiler de Películas{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="/">Inicio</a>
+        <a href="/peliculas/">Películas</a>
+        <!-- otros enlaces -->
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+```
+
+`templates/tienda/pelicula_list.html` extiende la base:
+
+```html
+{% extends "base.html" %}
+{% block title %}Lista de Películas{% endblock %}
+{% block content %}
+    <h1>Películas Disponibles</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Año</th>
+                <th>Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pelicula in object_list %}
+            <tr>
+                <td>{{ pelicula.titulo }}</td>
+                <td>{{ pelicula.anio }}</td>
+                <td>{{ pelicula.precio|soles }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No hay películas disponibles.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
+```
+
+Este sistema permite mantener consistencia visual y reutilizar código HTML, facilitando el mantenimiento de la aplicación.
+
+---
+
+## 6.9. Explicación detallada de formularios con validaciones personalizadas (Objetivo adicional completado)
+
+Los **formularios** en Django permiten capturar y validar datos del usuario de manera segura. Se pueden crear formularios basados en modelos (ModelForm) o formularios independientes, y agregar validaciones personalizadas para reglas de negocio específicas.
+
+### Conceptos clave de formularios:
+
+1. **ModelForm**: Formulario que se genera automáticamente desde un modelo, incluyendo validaciones del modelo.
+2. **Campos de formulario**: Widgets HTML con validación (CharField, IntegerField, DateField, etc.).
+3. **Validaciones**: Reglas que se ejecutan al llamar `form.is_valid()`.
+4. **Limpieza de datos**: Método `clean_<campo>()` para validaciones personalizadas por campo.
+5. **Limpieza general**: Método `clean()` para validaciones que involucran múltiples campos.
+
+### Validaciones personalizadas:
+
+- **A nivel de campo**: Sobrescribir `clean_<nombre_campo>()`.
+- **A nivel de formulario**: Sobrescribir `clean()`.
+- **Validadores reutilizables**: Funciones que se pueden aplicar a múltiples campos.
+
+### Ejemplo práctico en nuestro proyecto:
+
+#### Formulario de simulación de ventas con validaciones personalizadas:
+
+En `tienda/forms.py`:
+
+```python
+from django import forms
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+
+class SimularVentasForm(forms.Form):
+    desde = forms.DateField(
+        label="Fecha desde",
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+    hasta = forms.DateField(
+        label="Fecha hasta", 
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+    cantidad = forms.IntegerField(
+        min_value=1,
+        max_value=1000,
+        label="Cantidad de ventas a simular"
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        desde = cleaned_data.get('desde')
+        hasta = cleaned_data.get('hasta')
+        
+        if desde and hasta:
+            if desde > hasta:
+                raise ValidationError("La fecha 'desde' no puede ser posterior a 'hasta'.")
+            
+            # Validación adicional: no permitir fechas futuras
+            hoy = timezone.now().date()
+            if desde > hoy or hasta > hoy:
+                raise ValidationError("No se pueden simular ventas en fechas futuras.")
+        
+        return cleaned_data
+```
+
+#### Uso en vista:
+
+```python
+def simular_ventas(request):
+    if request.method == 'POST':
+        form = SimularVentasForm(request.POST)
+        if form.is_valid():
+            # Procesar simulación
+            desde = form.cleaned_data['desde']
+            hasta = form.cleaned_data['hasta']
+            cantidad = form.cleaned_data['cantidad']
+            # Lógica de simulación...
+            return redirect('ventas_list')
+    else:
+        form = SimularVentasForm()
+    
+    return render(request, 'tienda/simular_ventas.html', {'form': form})
+```
+
+#### Plantilla del formulario:
+
+```html
+{% extends "base.html" %}
+{% block content %}
+    <h1>Simular Ventas</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Simular</button>
+    </form>
+{% endblock %}
+```
+
+Este formulario asegura que:
+- Las fechas sean válidas y en orden lógico.
+- No se permitan fechas futuras.
+- La cantidad esté dentro de límites razonables.
+- Se muestren mensajes de error claros al usuario.
+
+Los formularios con validaciones personalizadas permiten implementar reglas de negocio complejas en la capa de presentación, manteniendo la separación de responsabilidades y mejorando la experiencia del usuario.
+
+---
+
+## 6.10. Explicación detallada de middleware personalizado (Objetivo 10 completado)
+
+El **middleware** en Django es un sistema de "capas" que procesan las peticiones HTTP antes de que lleguen a las vistas y las respuestas antes de que se envíen al navegador. Permite ejecutar código común para todas las peticiones, como autenticación, logging, compresión, etc.
+
+### Conceptos clave de middleware:
+
+1. **Middleware class**: Una clase con métodos `process_request()`, `process_view()`, `process_response()`, `process_exception()`.
+2. **Orden de ejecución**: Se ejecuta en el orden definido en `MIDDLEWARE` en `settings.py`.
+3. **Uso común**: Autenticación, sesiones, CORS, logging, compresión, seguridad.
+
+### Tipos de métodos:
+
+- `process_request(request)`: Se ejecuta al inicio de cada petición.
+- `process_view(request, view_func, view_args, view_kwargs)`: Antes de llamar a la vista.
+- `process_response(request, response)`: Después de la vista, antes de enviar la respuesta.
+- `process_exception(request, exception)`: Si ocurre una excepción en la vista.
+
+### Ejemplo práctico en nuestro proyecto:
+
+#### AutoLogoutMiddleware para cerrar sesión por inactividad:
+
+En `tienda/middleware.py`:
+
+```python
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+from django.utils import timezone
+from datetime import timedelta
+
+class AutoLogoutMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.user.is_authenticated:
+            # Verificar última actividad
+            last_activity = request.session.get('last_activity')
+            if last_activity:
+                last_activity_time = timezone.datetime.fromisoformat(last_activity)
+                # Si han pasado más de 30 minutos, cerrar sesión
+                if timezone.now() - last_activity_time > timedelta(minutes=30):
+                    logout(request)
+                    return redirect('login')
+            
+            # Actualizar última actividad
+            request.session['last_activity'] = timezone.now().isoformat()
+        
+        response = self.get_response(request)
+        return response
+```
+
+#### Configuración en settings.py:
+
+```python
+MIDDLEWARE = [
+    # ... otros middlewares ...
+    'tienda.middleware.AutoLogoutMiddleware',
+]
+```
+
+#### Cómo funciona:
+
+1. **Para usuarios autenticados**: Verifica la sesión por última actividad.
+2. **Si inactivo > 30 min**: Cierra la sesión automáticamente y redirige al login.
+3. **Actualización**: Cada petición actualiza el timestamp de actividad.
+4. **Transparente**: El usuario no nota nada hasta que se desloguea automáticamente.
+
+Este middleware mejora la seguridad al prevenir sesiones abandonadas, especialmente útil en aplicaciones con datos sensibles como alquileres y pagos.
+
+---
+
+## 6.11. Explicación detallada de comandos de gestión personalizados (Reto 11 completado)
+
+Los **comandos de gestión** en Django permiten automatizar tareas administrativas y de mantenimiento a través de la línea de comandos. Se crean como scripts Python que se ejecutan con `python manage.py <comando>`, facilitando operaciones como importación de datos, limpieza, reportes o simulaciones.
+
+### Conceptos clave de comandos de gestión:
+
+1. **Estructura**: Heredan de `BaseCommand` y sobrescriben métodos como `add_arguments()` y `handle()`.
+2. **Argumentos**: Pueden recibir parámetros posicionales y opcionales desde la línea de comandos.
+3. **Salida**: Usan `self.stdout.write()` para mostrar mensajes al usuario.
+4. **Transaccional**: Pueden usar `@transaction.atomic` para asegurar integridad de datos.
+
+### Ventajas:
+
+- **Automatización**: Ejecutar tareas complejas con un solo comando.
+- **Reutilizable**: Código que se puede versionar y compartir.
+- **Seguro**: Ejecuta en el contexto de Django con todas las configuraciones cargadas.
+- **Documentable**: Incluye ayuda automática con `--help`.
+
+### Ejemplo práctico en nuestro proyecto:
+
+#### Comando `simular_ventas` para generar datos de prueba:
+
+En `tienda/management/commands/simular_ventas.py`:
+
+```python
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+from tienda.models import Pelicula, Cliente, Alquiler
+import random
+
+class Command(BaseCommand):
+    help = 'Simula ventas de alquileres de películas en un rango de fechas'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--desde',
+            type=str,
+            help='Fecha desde (YYYY-MM-DD)',
+            required=True
+        )
+        parser.add_argument(
+            '--hasta',
+            type=str,
+            help='Fecha hasta (YYYY-MM-DD)',
+            required=True
+        )
+        parser.add_argument(
+            '--cantidad',
+            type=int,
+            default=10,
+            help='Cantidad de alquileres a simular'
+        )
+
+    def handle(self, *args, **options):
+        desde_str = options['desde']
+        hasta_str = options['hasta']
+        cantidad = options['cantidad']
+        
+        # Parsear fechas
+        desde = timezone.datetime.fromisoformat(desde_str).date()
+        hasta = timezone.datetime.fromisoformat(hasta_str).date()
+        
+        # Validar fechas
+        if desde > hasta:
+            self.stdout.write(
+                self.style.ERROR('La fecha desde no puede ser posterior a hasta')
+            )
+            return
+        
+        # Obtener datos existentes
+        peliculas = list(Pelicula.objects.filter(stock__gt=0))
+        clientes = list(Cliente.objects.all())
+        
+        if not peliculas:
+            self.stdout.write(
+                self.style.ERROR('No hay películas con stock disponible')
+            )
+            return
+        
+        if not clientes:
+            self.stdout.write(
+                self.style.ERROR('No hay clientes registrados')
+            )
+            return
+        
+        # Simular alquileres
+        alquileres_creados = 0
+        for _ in range(cantidad):
+            pelicula = random.choice(peliculas)
+            cliente = random.choice(clientes)
+            
+            # Generar fecha aleatoria en el rango
+            dias_diferencia = (hasta - desde).days
+            fecha_aleatoria = desde + timezone.timedelta(
+                days=random.randint(0, dias_diferencia)
+            )
+            
+            # Crear alquiler
+            alquiler = Alquiler.objects.create(
+                cliente=cliente,
+                pelicula=pelicula,
+                fecha_alquiler=fecha_aleatoria,
+                fecha_devolucion=fecha_aleatoria + timezone.timedelta(days=7),
+                precio=pelicula.precio,
+                pagado=random.choice([True, False])
+            )
+            
+            # Reducir stock si no está pagado (alquilado)
+            if not alquiler.pagado:
+                pelicula.stock -= 1
+                pelicula.save()
+            
+            alquileres_creados += 1
+        
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Se simularon {alquileres_creados} alquileres exitosamente'
+            )
+        )
+```
+
+#### Uso del comando:
+
+```bash
+# Simular 50 alquileres entre enero y marzo 2024
+python manage.py simular_ventas --desde 2024-01-01 --hasta 2024-03-31 --cantidad 50
+
+# Ver ayuda
+python manage.py simular_ventas --help
+```
+
+#### Lógica de negocio implementada:
+
+- **Validación de fechas**: Asegura que `desde <= hasta`.
+- **Control de stock**: Reduce stock para alquileres no pagados.
+- **Datos realistas**: Fechas aleatorias dentro del rango, precios históricos.
+- **Feedback**: Mensajes claros de éxito/error.
+- **Integridad**: Usa modelos de Django para validaciones automáticas.
+
+Este comando permite poblar la base de datos con datos realistas para testing y demostraciones, facilitando el desarrollo y las pruebas de la aplicación.
+
+---
+
+## 6.12. Explicación detallada de tests en Django (Reto 12 completado)
+
+Los **tests en Django** son fundamentales para asegurar la calidad y funcionalidad del código. Django proporciona un framework integrado de testing basado en unittest de Python, con herramientas específicas para probar modelos, formularios, vistas y otros componentes.
+
+### Conceptos clave de testing en Django:
+
+1. **TestCase**: Clase base para tests que configura la base de datos de prueba.
+2. **Test de modelos**: Verifican validaciones, relaciones y métodos de instancia.
+3. **Test de formularios**: Valida campos, validaciones personalizadas y limpieza de datos.
+4. **Test de vistas**: Comprueba respuestas HTTP, contexto de plantillas y lógica de negocio.
+5. **Fixtures**: Datos de prueba serializados para poblar la base de datos durante tests.
+
+### Ventajas del testing:
+
+- **Confianza**: Detecta regresiones antes de que lleguen a producción.
+- **Documentación**: Los tests sirven como ejemplos de uso del código.
+- **Refactorización**: Permite cambiar código con seguridad.
+- **Integración**: Tests end-to-end verifican el flujo completo de la aplicación.
+
+### Ejemplo práctico en nuestro proyecto:
+
+#### Tests de modelos (`tienda/tests.py`):
+
+```python
+from django.test import TestCase
+from tienda.models import Pelicula, Cliente, Alquiler
+
+class PeliculaModelTest(TestCase):
+    def test_pelicula_slug_prefijo(self):
+        """Verifica que el slug empiece con el prefijo obligatorio"""
+        pelicula = Pelicula.objects.create(
+            titulo="Inception",
+            anio=2010,
+            precio=15.00,
+            stock=5,
+            categoria_id=1
+        )
+        self.assertTrue(pelicula.slug.startswith("elias--17"))
+    
+    def test_pelicula_duracion_minima(self):
+        """Verifica validador de duración mínima"""
+        with self.assertRaises(ValidationError):
+            pelicula = Pelicula(
+                titulo="Test",
+                anio=2020,
+                precio=10.00,
+                stock=1,
+                duracion_minutos=0,  # Inválido
+                categoria_id=1
+            )
+            pelicula.full_clean()
+```
+
+#### Tests de formularios:
+
+```python
+class SimularVentasFormTest(TestCase):
+    def test_form_valid(self):
+        """Verifica formulario válido"""
+        form_data = {
+            'desde': '2024-01-01',
+            'hasta': '2024-01-31',
+            'cantidad': 10
+        }
+        form = SimularVentasForm(data=form_data)
+        self.assertTrue(form.is_valid())
+    
+    def test_form_invalid_fechas(self):
+        """Verifica validación de fechas"""
+        form_data = {
+            'desde': '2024-01-31',
+            'hasta': '2024-01-01',  # Desde > Hasta
+            'cantidad': 10
+        }
+        form = SimularVentasForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('hasta', form.errors)
+```
+
+#### Tests de vistas:
+
+```python
+class VentaListViewTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        # Crear datos de prueba...
+    
+    def test_venta_list_view_status(self):
+        """Verifica que la vista responda correctamente"""
+        response = self.client.get('/ventas/')
+        self.assertEqual(response.status_code, 200)
+    
+    def test_venta_list_context(self):
+        """Verifica contexto de la plantilla"""
+        response = self.client.get('/ventas/')
+        self.assertIn('ventas', response.context)
+        self.assertIn('ticket_promedio', response.context)
+```
+
+#### Ejecutar tests:
+
+```bash
+# Ejecutar todos los tests
+python manage.py test
+
+# Ejecutar tests de una app específica
+python manage.py test tienda
+
+# Ejecutar un test específico
+python manage.py test tienda.tests.PeliculaModelTest.test_pelicula_slug_prefijo
+
+# Con cobertura (si tienes coverage instalado)
+coverage run manage.py test
+coverage report
+```
+
+#### Objetivo mínimo de cobertura:
+
+- Meta mínima del proyecto: **70%**.
+- Archivo de configuración: `.coveragerc`.
+- Comando recomendado:
+
+```bash
+coverage run manage.py test tienda
+coverage report
+```
+
+Si la cobertura baja de 70%, la tarea no debería considerarse cerrada sin justificar qué parte quedó fuera y por qué.
+
+#### Mejores prácticas:
+
+- **Aislamiento**: Cada test debe ser independiente.
+- **Fixtures**: Usar `fixtures/test_data.json` para datos consistentes.
+- **Nombres descriptivos**: `test_<accion>_<condicion>_<resultado_esperado>`.
+- **Cobertura**: Mantener como mínimo 70% y aspirar a 80-90% cuando el proyecto crezca.
+- **CI/CD**: Integrar tests en pipelines de despliegue.
+
+Estos tests aseguran que todas las funcionalidades del proyecto funcionen correctamente, desde validaciones de modelos hasta respuestas de vistas, proporcionando confianza en cada cambio del código.
+
+---
 
 ```text
 django-alquiler/
@@ -162,6 +1052,19 @@ python manage.py createsuperuser
 ```
 
 Luego entrar a `http://127.0.0.1:8000/admin/`.
+
+### 8.5.1. Diez atajos útiles del admin de Django
+
+1. Usa la caja de búsqueda superior cuando el `ModelAdmin` tenga `search_fields`.
+2. Aplica filtros laterales para reducir listados grandes sin escribir consultas manuales.
+3. Ordena columnas haciendo clic en los encabezados visibles de `list_display`.
+4. Entra por el ícono de historial para ver cambios recientes de un registro.
+5. Usa “Guardar y continuar editando” cuando necesitas hacer varios ajustes sobre el mismo objeto.
+6. Usa “Guardar y añadir otro” para cargas repetitivas de datos similares.
+7. Usa “Guardar” normal cuando solo quieres volver rápido al listado.
+8. Desde relaciones `ForeignKey`, usa el botón `+` para crear registros relacionados sin salir del formulario.
+9. Si un campo tiene autocompletado, escribe parte del nombre en lugar de recorrer listas enormes.
+10. Revisa las acciones del desplegable superior para ejecutar operaciones masivas sobre varios registros.
 
 ### 8.6. Ejecutar el servidor de desarrollo
 
@@ -462,6 +1365,175 @@ Rúbrica simple (10 puntos):
 ## 15. Licencia y uso educativo
 
 Proyecto pensado para **uso educativo**. Si se publica, conviene aclarar versión de Python/Django y si `db.sqlite3` se ignora en Git (lo habitual).
+
+---
+
+## 16. Checklist final de calidad (Reto 100 completado)
+
+Antes de dar un bloque por terminado o preparar una entrega, revisar esta lista:
+
+### 16.1. Tests
+
+- [ ] Ejecutar `python manage.py test tienda`.
+- [ ] Confirmar que no haya tests rotos por cambios en modelos, formularios o vistas.
+- [ ] Si se añadió lógica de negocio nueva, agregar o actualizar tests antes de cerrar la tarea.
+
+### 16.2. Migraciones y base de datos
+
+- [ ] Ejecutar `python manage.py makemigrations --check`.
+- [ ] Verificar que toda migración nueva esté versionada en Git.
+- [ ] Ejecutar `python manage.py migrate` en entorno local y comprobar que la app levanta sin errores.
+- [ ] Revisar que los cambios de esquema no rompan fixtures ni datos de prueba.
+
+### 16.3. Seguridad y configuración
+
+- [ ] Verificar `SECRET_KEY` por variable de entorno en despliegues reales.
+- [ ] Revisar `DEBUG=False` fuera de desarrollo.
+- [ ] Confirmar `ALLOWED_HOSTS` correcto para el entorno.
+- [ ] Validar autenticación y cierre automático de sesión si la funcionalidad tocada afecta seguridad.
+- [ ] Comprobar que formularios críticos sigan protegidos por CSRF.
+
+### 16.4. Documentación
+
+- [ ] Actualizar el `README.md` si cambian rutas, comandos, modelos o reglas de negocio.
+- [ ] Marcar claramente qué retos ya están hechos, cuáles están parciales y cuáles siguen pendientes.
+- [ ] Si se agregó un comando de gestión, documentar su uso con un ejemplo real.
+- [ ] Si se agregó una validación importante, explicar dónde ocurre: modelo, formulario, vista o middleware.
+
+### 16.5. Revisión funcional rápida
+
+- [ ] Probar alta, edición y listado de las entidades afectadas.
+- [ ] Si hay filtros o búsquedas, confirmar que devuelvan resultados correctos.
+- [ ] Si hay cálculos o métricas, revisar al menos un caso manual para validar el resultado.
+- [ ] Confirmar que las plantillas carguen sin errores y mantengan navegación básica.
+
+### 16.6. Criterio de salida
+
+Una tarea se considera realmente terminada cuando pasa tests, no deja migraciones pendientes, mantiene seguridad básica, y deja documentación suficiente para que otro alumno o docente pueda reproducir el resultado sin adivinar pasos.
+
+---
+
+## 17. Procedimiento de release paso a paso (Reto 98 completado)
+
+Este proyecto es educativo, pero conviene seguir una secuencia fija antes de publicar cambios para no romper la aplicación.
+
+### 17.1. Preparación local
+
+1. Confirmar qué cambio se va a publicar.
+2. Revisar `git status` y asegurarse de no mezclar cambios incompletos.
+3. Ejecutar `python manage.py test tienda`.
+4. Ejecutar `python manage.py makemigrations --check`.
+5. Si hubo cambios de modelos, ejecutar también `python manage.py migrate` en local.
+
+### 17.2. Validación funcional mínima
+
+Antes del release, comprobar al menos:
+
+- Inicio de la app.
+- Login y logout.
+- Listado de películas.
+- Listado de clientes.
+- Listado de alquileres.
+- Vista de ventas.
+- Formularios o vistas nuevas agregadas en el cambio.
+
+### 17.3. Respaldo previo
+
+Si el despliegue usará SQLite:
+
+1. Hacer copia del archivo `db.sqlite3`.
+2. Guardar el backup con fecha y hora.
+3. Confirmar que el backup pueda restaurarse si algo falla.
+
+### 17.4. Publicación
+
+Secuencia recomendada:
+
+1. Subir o mover el código validado al entorno destino.
+2. Configurar variables necesarias del entorno.
+3. Ejecutar migraciones pendientes.
+4. Reiniciar el proceso o servicio que levanta Django.
+5. Abrir la aplicación y validar rutas críticas.
+
+### 17.5. Verificación posterior al release
+
+- Ejecutar `python manage.py check` si aplica en el entorno.
+- Revisar que no existan errores inmediatos de plantilla, importaciones o base de datos.
+- Probar una operación real de lectura y una de escritura.
+- Confirmar que usuarios autenticados puedan entrar y salir correctamente.
+
+### 17.6. Criterio para dar por cerrado el release
+
+Un release se considera correcto cuando:
+
+- Los tests pasaron antes de publicar.
+- No quedaron migraciones pendientes.
+- La aplicación responde en rutas críticas.
+- No hay errores visibles en operaciones básicas.
+- Existe un backup previo y un plan claro de rollback.
+
+---
+
+## 18. Plan de rollback ante error en producción (Reto 99 completado)
+
+Si una publicación introduce un error grave, seguir este orden para volver a un estado estable:
+
+### 18.1. Cuándo activar rollback
+
+Aplicar rollback si ocurre alguno de estos casos:
+
+- La aplicación no inicia después del despliegue.
+- Fallan rutas críticas como login, alquileres o ventas.
+- Una migración deja inconsistente la base de datos.
+- Se detecta pérdida de datos, cobros incorrectos o errores repetidos en producción.
+
+### 18.2. Paso 1: detener cambios nuevos
+
+- No seguir cargando datos manualmente hasta entender el problema.
+- Si el error afecta ventas o alquileres, avisar al responsable y pausar operaciones sobre el sistema.
+- Guardar evidencia mínima: mensaje de error, hora del fallo y acción que lo provocó.
+
+### 18.3. Paso 2: identificar el último estado sano
+
+- Revisar el último commit estable en Git.
+- Confirmar qué migraciones estaban aplicadas antes del despliegue fallido.
+- Verificar si existe backup reciente de `db.sqlite3`.
+
+### 18.4. Paso 3: volver al código estable
+
+- Regresar al último commit validado del proyecto.
+- Levantar el entorno con ese código y verificar que las dependencias no hayan cambiado.
+- Si el fallo fue solo de código y no de datos, probar primero el sistema antes de restaurar base de datos.
+
+### 18.5. Paso 4: restaurar base de datos si es necesario
+
+Restaurar `db.sqlite3` solo si hubo corrupción, migraciones defectuosas o datos irrecuperables.
+
+Secuencia recomendada:
+
+1. Detener la aplicación.
+2. Hacer una copia de seguridad del archivo roto antes de tocarlo.
+3. Restaurar el backup SQLite más reciente y consistente.
+4. Ejecutar `python manage.py migrate` solo si el código estable lo necesita.
+5. Probar login, listado de películas, clientes, alquileres y ventas.
+
+### 18.6. Paso 5: validación posterior al rollback
+
+- Ejecutar `python manage.py check`.
+- Ejecutar `python manage.py test tienda` si el tiempo lo permite antes de reabrir el sistema.
+- Confirmar visualmente rutas críticas:
+  ` /login/`, `/peliculas/`, `/clientes/`, `/alquileres/`, `/ventas/`.
+- Verificar que no haya alquileres creados a medias ni stock negativo inesperado.
+
+### 18.7. Comunicación y cierre
+
+- Registrar qué falló, cuándo falló y qué versión fue revertida.
+- Documentar si el problema fue de código, migración, configuración o datos.
+- No volver a desplegar hasta que exista una corrección probada en local.
+
+### 18.8. Recomendación práctica para este proyecto
+
+Como este sistema usa SQLite y está pensado para entorno educativo, la medida más segura es mantener copias fechadas de `db.sqlite3` antes de cada cambio importante de modelo o migración. En este contexto, rollback suele significar dos cosas: volver al último commit sano y restaurar el último backup válido de la base de datos si el problema afectó datos.
 
 ---
 

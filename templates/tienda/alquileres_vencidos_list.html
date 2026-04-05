@@ -7,7 +7,7 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Alquileres Vencidos</h2>
-            <a class="btn" href="{% url 'alquiler_list' %}">Ver todos los alquileres</a>
+            <a class="btn" href="{% url 'tienda:alquiler_list' %}">Ver todos los alquileres</a>
         </div>
 
         <p style="margin-top: 12px; margin-bottom: 12px">
@@ -41,7 +41,7 @@
                             <td>{{ alquiler.pelicula.categoria.nombre }}</td>
                             <td>{{ alquiler.precio|soles }}</td>
                             <td class="actions">
-                                <a href="{% url 'alquiler_marcar_pagado' alquiler.pk %}" class="btn small">Marcar Pagado</a>
+                                <a href="{% url 'tienda:alquiler_marcar_pagado' alquiler.pk %}" class="btn small">Marcar Pagado</a>
                             </td>
                         </tr>
                     {% empty %}

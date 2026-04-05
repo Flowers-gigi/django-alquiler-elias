@@ -6,7 +6,7 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Clientes sin Alquileres</h2>
-            <a class="btn" href="{% url 'cliente_list' %}">Volver a Clientes</a>
+            <a class="btn" href="{% url 'tienda:cliente_list' %}">Volver a Clientes</a>
         </div>
         <div style="margin-top: 12px">
             <p style="color: #666; font-size: 0.9em;">
@@ -29,8 +29,8 @@
                             <td>{{ cliente.email|default_if_none:"" }}</td>
                             <td>{{ cliente.telefono|default_if_none:"" }}</td>
                             <td class="actions">
-                                <a class="btn secondary" href="{% url 'cliente_update' cliente.pk %}">Editar</a>
-                                <a class="btn danger" href="{% url 'cliente_delete' cliente.pk %}">Borrar</a>
+                                <a class="btn secondary" href="{% url 'tienda:cliente_update' cliente.pk %}">Editar</a>
+                                <a class="btn danger" href="{% url 'tienda:cliente_delete' cliente.pk %}">Borrar</a>
                             </td>
                         </tr>
                     {% empty %}

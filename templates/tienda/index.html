@@ -26,11 +26,11 @@
     <div class="card">
         <h2 style="margin-top: 0">Acciones rápidas</h2>
         <div class="actions">
-            <a class="btn" href="{% url 'categoria_create' %}">Nueva categoría</a>
-            <a class="btn" href="{% url 'pelicula_create' %}" style="background: #16a34a">Nueva película</a>
-            <a class="btn" href="{% url 'cliente_create' %}" style="background: #8b5cf6">Nuevo cliente</a>
-            <a class="btn" href="{% url 'alquiler_create' %}" style="background: #f59e0b">Nuevo alquiler</a>
-            <a class="btn secondary" href="{% url 'ventas_simular' %}">Simular ventas</a>
+            <a class="btn" href="{% url 'tienda:categoria_create' %}">Nueva categoría</a>
+            <a class="btn" href="{% url 'tienda:pelicula_create' %}" style="background: #16a34a">Nueva película</a>
+            <a class="btn" href="{% url 'tienda:cliente_create' %}" style="background: #8b5cf6">Nuevo cliente</a>
+            <a class="btn" href="{% url 'tienda:alquiler_create' %}" style="background: #f59e0b">Nuevo alquiler</a>
+            <a class="btn secondary" href="{% url 'tienda:ventas_simular' %}">Simular ventas</a>
         </div>
         <p class="help" style="margin-bottom: 0">
             En esta versión, una “venta” es un <b>alquiler marcado como pagado</b>.

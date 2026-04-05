@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load soles %}
 
 {% block title %}Búsqueda Avanzada de Alquileres{% endblock %}
 
@@ -42,7 +43,7 @@
             </div>
         </div>
         <button type="submit" class="btn btn-primary mt-3">Buscar</button>
-        <a href="{% url 'alquiler_list' %}" class="btn btn-secondary mt-3">Ver Todos</a>
+        <a href="{% url 'tienda:alquiler_list' %}" class="btn btn-secondary mt-3">Ver Todos</a>
     </form>
 
     <h2>Resultados ({{ alquileres|length }} alquileres encontrados)</h2>
@@ -81,7 +82,7 @@
                     </td>
                     <td>
                         {% if not alquiler.pagado %}
-                            <a href="{% url 'alquiler_marcar_pagado' alquiler.pk %}" class="btn btn-sm btn-success">Marcar Pagado</a>
+                            <a href="{% url 'tienda:alquiler_marcar_pagado' alquiler.pk %}" class="btn btn-sm btn-success">Marcar Pagado</a>
                         {% endif %}
                     </td>
                 </tr>

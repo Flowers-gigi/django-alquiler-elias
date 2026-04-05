@@ -1,0 +1,6 @@
+{% if form.non_field_errors %}
+    <div class="form-errors-global" style="background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 12px">
+        <b>Revisa estos errores:</b>
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}

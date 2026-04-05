@@ -3,6 +3,14 @@
 
 {% block title %}Marcar pagado{% endblock %}
 
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'tienda:index' %}">Inicio</a> /
+        <a href="{{ next_url }}">Alquileres</a> /
+        <span>Marcar pagado</span>
+    </div>
+{% endblock %}
+
 {% block content %}
     <div class="card">
         <h2 style="margin-top: 0">Marcar como pagado</h2>
@@ -10,15 +18,18 @@
         <p style="margin-top: 0">
             <b>Cliente:</b> {{ alquiler.cliente.nombre }}<br />
             <b>Película:</b> {{ alquiler.pelicula.titulo }} ({{ alquiler.pelicula.anio }})<br />
+            <b>Método de pago:</b> {{ alquiler.metodo_pago.nombre|default:"-" }}<br />
             <b>Categoría:</b> {{ alquiler.pelicula.categoria.nombre }}<br />
             <b>Precio:</b> {{ alquiler.precio|soles }}
         </p>
 
         <form method="post">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}" />
+            {% include "tienda/_non_field_errors.html" %}
             {{ form.as_p }}
             <button class="btn" type="submit">Confirmar pago</button>
-            <a class="btn secondary" href="{% url 'alquiler_list' %}" style="margin-left: 8px">Volver</a>
+            <a class="btn secondary" href="{{ next_url }}" style="margin-left: 8px">Volver</a>
         </form>
     </div>
 {% endblock %}

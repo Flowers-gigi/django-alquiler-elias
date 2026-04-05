@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block title %}{{ cliente.nombre }} - Detalle{% endblock %}
+
+{% block breadcrumbs %}
+    <a href="{% url 'tienda:index' %}">Inicio</a>
+    <span>/</span>
+    <a href="{% url 'tienda:cliente_list' %}">Clientes</a>
+    <span>/</span>
+    <span>{{ cliente.nombre }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline">
+            <div>
+                <h2 style="margin: 0">{{ cliente.nombre }}</h2>
+                <p class="help" style="margin: 6px 0 0 0">
+                    DNI {{ cliente.dni }}{% if cliente.email %} · {{ cliente.email }}{% endif %}{% if cliente.telefono %} · {{ cliente.telefono }}{% endif %}
+                </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <a class="btn secondary" href="{% url 'tienda:cliente_update' cliente.pk %}">Editar</a>
+                <a class="btn secondary" href="{% url 'tienda:cliente_list' %}">Volver</a>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px">
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Total de alquileres</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.total_alquileres }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Pagados</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.alquileres_pagados }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Pendientes</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.alquileres_pendientes }}</div>
+            </div>
+            <div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px">
+                <div class="help">Total gastado</div>
+                <div style="font-size: 1.6rem; font-weight: 700">{{ metricas.total_gastado|soles }}</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px">
+            <h3 style="margin-bottom: 10px">Historial de alquileres</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Película</th>
+                        <th>Estado</th>
+                        <th>Precio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alquiler in historial_alquileres %}
+                        <tr>
+                            <td>{{ alquiler.fecha_alquiler }}</td>
+                            <td>{{ alquiler.pelicula.titulo }}</td>
+                            <td>
+                                {% if alquiler.anulado %}
+                                    Anulado
+                                {% elif alquiler.pagado %}
+                                    Pagado
+                                {% else %}
+                                    Pendiente
+                                {% endif %}
+                            </td>
+                            <td>{{ alquiler.precio|soles }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="help">Este cliente todavía no tiene alquileres registrados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

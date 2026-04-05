@@ -94,6 +94,45 @@
                 color: #6b7280;
                 font-size: 13px;
             }
+            .flash-messages {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .flash-message {
+                border-radius: 8px;
+                padding: 10px 12px;
+                border: 1px solid #d1d5db;
+                background: #f9fafb;
+            }
+            .flash-message.success {
+                background: #ecfdf5;
+                border-color: #86efac;
+                color: #166534;
+            }
+            .flash-message.warning {
+                background: #fffbeb;
+                border-color: #fcd34d;
+                color: #92400e;
+            }
+            .flash-message.error {
+                background: #fef2f2;
+                border-color: #fca5a5;
+                color: #991b1b;
+            }
+            .breadcrumbs {
+                margin-bottom: 14px;
+                font-size: 14px;
+                color: #4b5563;
+            }
+            .breadcrumbs a {
+                color: #2563eb;
+                text-decoration: none;
+            }
+            .breadcrumbs a:hover {
+                text-decoration: underline;
+            }
         </style>
     </head>
     <body>
@@ -104,21 +143,41 @@
                     <div style="font-size: 13px; opacity: 0.85">Versión didáctica para alumnos</div>
                 </div>
                 <nav>
-                    <a href="{% url 'index' %}">Inicio</a>
-                    <a href="{% url 'categoria_list' %}">Categorías</a>
-                    <a href="{% url 'pelicula_list' %}">Películas</a>
-                    <a href="{% url 'cliente_list' %}">Clientes</a>
-                    <a href="{% url 'alquiler_list' %}">Alquileres</a>
-                    <a href="{% url 'ventas_list' %}">Ventas</a>
+                    <a href="{% url 'tienda:index' %}">Inicio</a>
+                    <a href="{% url 'tienda:categoria_list' %}">Categorías</a>
+                    <a href="{% url 'tienda:pelicula_list' %}">Películas</a>
+                    <a href="{% url 'tienda:cliente_list' %}">Clientes</a>
+                    <a href="{% url 'tienda:alquiler_list' %}">Alquileres</a>
+                    <a href="{% url 'tienda:ventas_list' %}">Ventas</a>
                     {% if user.is_authenticated %}
-                        <a href="{% url 'logout' %}">Cerrar Sesión ({{ user.username }})</a>
+                        <a href="{% url 'tienda:auditoria_list' %}">Auditoría</a>
+                    {% endif %}
+                    {% if user.is_authenticated and perms.tienda.add_alquiler %}
+                        <a href="{% url 'tienda:alquiler_create' %}">Nuevo Alquiler</a>
+                    {% endif %}
+                    {% if user.is_authenticated and perms.tienda.puede_simular_ventas %}
+                        <a href="{% url 'tienda:ventas_simular' %}">Simular Ventas</a>
+                    {% endif %}
+                    {% if user.is_staff %}
+                        <a href="/admin/">Admin</a>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'tienda:logout' %}">Cerrar Sesión ({{ user.username }})</a>
                     {% else %}
-                        <a href="{% url 'login' %}">Iniciar Sesión</a>
+                        <a href="{% url 'tienda:login' %}">Iniciar Sesión</a>
                     {% endif %}
                 </nav>
             </div>
         </header>
         <div class="container">
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message {{ message.tags|default:'info' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block breadcrumbs %}{% endblock %}
             {% block content %}{% endblock %}
         </div>
     </body>
